@@ -55,7 +55,7 @@ const smin=(f,d,k)=>{if(k<=0)return Math.min(f,d);const h=Math.max(k-Math.abs(f-
 const field=(pr,post)=>(x,y,z)=>{let f=1;for(const p of pr)f=smin(f,pd(p,x,y,z),p.k);return post?post(x,y,z,f):f};
 const sculpt=(pr,vx,post)=>{
  const lo=[9,9,9],hi=[-9,-9,-9];
- for(const p of pr)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],p.lo[i]-vx*3);hi[i]=Math.max(hi[i],p.hi[i]+vx*3)}
+ for(const p of pr)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],p.lo[i]-vx*3-p.k*.6);hi[i]=Math.max(hi[i],p.hi[i]+vx*3+p.k*.6)}
  const N=[0,1,2].map(i=>Math.ceil((hi[i]-lo[i])/vx)+1),F=new Float32Array(N[0]*N[1]*N[2]).fill(1),st=[1,N[0],N[0]*N[1]];
  for(const p of pr){const g=p.k+vx*2.5,A=[0,1,2].map(i=>Math.max(0,Math.floor((p.lo[i]-g-lo[i])/vx))),B=[0,1,2].map(i=>Math.min(N[i]-1,Math.ceil((p.hi[i]+g-lo[i])/vx)));
   for(let z=A[2];z<=B[2];z++)for(let y=A[1];y<=B[1];y++)for(let x=A[0];x<=B[0];x++){const o=x+y*st[1]+z*st[2];F[o]=smin(F[o],pd(p,lo[0]+x*vx,lo[1]+y*vx,lo[2]+z*vx),p.k)}}
@@ -142,16 +142,22 @@ const SHIRT=`float x=vO.x,y=vO.y,ax=abs(x);vec3 cream=vec3(.64,.52,.36);vec2 q=v
  if(vO.z>0.&&ax<.003&&y<1.36)diffuseColor.rgb*=.5;
  if(y<.845)diffuseColor.rgb=mix(diffuseColor.rgb,cream,step(abs(y-.832),.004));`;
 /* กางเกงครึ่งแข้ง พับปลายขา */
-const pantPost=(x,y,z,d)=>{const s=x<0?-1:1,cx=s*mix(.106,.092,sst(.3,.9,y));if(y>.462){d+=wrk(x,y,z,16)*.008+Math.sin(y*85+x*30*s+z*25)*.004*Math.max(sst(.13,0,Math.abs(y-.56)),sst(.12,0,Math.abs(y-.84)));d+=Math.sin(Math.atan2(z,x-cx)*7+s)*.0035*sst(.6,.47,y)}if(y<.79)d=Math.max(d,Math.min(.03,(.79-y)*.12)*.55+.002-Math.abs(x));d=Math.max(d,.392+vn(x*50,z*50)*.006-y);if(y<.44)d=Math.max(d,.058-Math.hypot(x-cx,z+.008));return d};
+const pantPost=(x,y,z,d)=>{const s=x<0?-1:1,cx=s*mix(.114,.092,sst(.3,.9,y));if(y>.428){d+=wrk(x,y,z,12)*.004+Math.sin(y*85+x*30*s+z*25)*.0036*Math.max(sst(.13,0,Math.abs(y-.6)),sst(.12,0,Math.abs(y-.84)));d+=Math.sin(Math.atan2(z,x-cx)*10+s+y*20)*.0062*sst(.56,.47,y)*sst(.425,.455,y)}if(y<.79)d=Math.max(d,Math.min(.03,(.79-y)*.12)*.55+.002-Math.abs(x));d=Math.max(d,.352+vn(x*50,z*50)*.005-y);if(y<.4)d=Math.max(d,.068-Math.hypot(x-cx,z+.014));return d};
 const pantPr=()=>{const p=[],A=(n,a,b,r,q,o={})=>p.push(prim({n,c:'#57423a',a,b:b||a,r,q,...o}));A('hip',[-.045,.96,-.005],[.045,.96,-.005],.13,.13,{s:[1,1,.87]});A('hip',[0,.86,0],[0,.8,0],.07,.05,{k:.05});
- for(const s of[1,-1]){const L=s>0?'L':'R';A('t'+L,[s*.088,.9,-.006],[s*.104,.56,.004],.106,.086,{k:.025});A('s'+L,[s*.104,.55,.004],[s*.108,.46,-.004],.087,.076,{k:.02});A('s'+L,[s*.108,.448,-.005],[s*.108,.405,-.006],.082,.08,{k:.004})}return p};
+ /* ขากางเกงพองแบบรูปแบบ รวบเข้าแล้วพับปลายเป็นม้วนหนา */
+ for(const s of[1,-1]){const L=s>0?'L':'R';A('t'+L,[s*.088,.9,-.006],[s*.11,.66,.002],.106,.094,{k:.025});A('t'+L,[s*.11,.66,.002],[s*.115,.54,.002],.094,.095,{k:.03});A('s'+L,[s*.115,.54,.002],[s*.116,.49,-.004],.095,.089,{k:.02});A('s'+L,[s*.115,.47,-.004],[s*.113,.435,-.006],.074,.064,{k:.02});A('s'+L,[s*.113,.412,-.01],[s*.112,.376,-.012],.083,.081,{k:.004})}return p};
 const legPr=()=>{const p=[];for(const s of[1,-1]){const L=s>0?'L':'R',A=(n,a,b,r,q,k=.015,o={})=>p.push(prim({n,c:SK,a:[a[0]*s,a[1],a[2]],b:b?[b[0]*s,b[1],b[2]]:null,r,q:q??r,k,...o}));
-  A('s'+L,[.101,.48,0],[.106,.1,-.014],.047,.029);A('s'+L,[.114,.4,-.03],[.108,.27,-.03],.036,.024,.025);A('s'+L,[.088,.39,-.026],[.096,.29,-.026],.032,.02,.025);A('s'+L,[.102,.42,.022],[.105,.14,.008],.022,.018,.02);
-  A('ft'+L,[.106,.09,-.016],[.107,.04,-.04],.031,.032,.02);A('ft'+L,[.106,.085,0],[.11,.036,.085],.029,.024,.03);A('ft'+L,[.13,.026,.0],[.137,.022,.075],.021,.019,.02);A('ft'+L,[.09,.03,.06],[.09,.024,.09],.024,.022,.015);A('ft'+L,[.079,.088,-.014],0,.014,.014,.012);A('ft'+L,[.134,.082,-.02],0,.014,.014,.012);
-  for(let i=0;i<5;i++){const x=.084+i*.0165+(i?.004:0),z=.128-i*i*.0022,r=i?.0098-i*.0005:.0145;A('ft'+L,[x,.022,z-.03],[x+.001,.014+r*.2,z],r,r*.95,.004)}}return p};
+  /* เข่า แข้ง น่อง แล้วเรียวลงข้อเท้า */
+  A('s'+L,[.102,.5,0],[.104,.34,-.002],.047,.038);A('s'+L,[.104,.34,-.002],[.107,.1,-.016],.038,.0215,.03);A('s'+L,[.103,.51,.028],0,.03,.03,.02);
+  A('s'+L,[.119,.41,-.022],[.116,.33,-.03],.034,.048,.045);A('s'+L,[.116,.33,-.03],[.108,.2,-.022],.048,.019,.042);
+  A('s'+L,[.089,.39,-.022],[.092,.3,-.024],.03,.04,.04);A('s'+L,[.092,.3,-.024],[.101,.21,-.02],.04,.018,.038);
+  A('s'+L,[.107,.17,-.022],[.107,.085,-.032],.012,.014,.032);
+  /* เท้าแบนราบกับพื้น ส้น อุ้งเท้า นิ้วเหยียดตรง */
+  A('ft'+L,[.107,.092,-.016],[.107,.036,-.036],.026,.032,.03);A('ft'+L,[.107,.07,-.004],[.11,.028,.066],.027,.024,.035);A('ft'+L,[.107,.03,-.04],[.124,.022,.07],.027,.021,.025);A('ft'+L,[.098,.03,.01],[.09,.022,.082],.022,.022,.022);A('ft'+L,[.09,.02,.082],[.138,.017,.066],.018,.015,.016);
+  for(let i=0;i<5;i++){const x=.085+i*.0165+(i?.004:0),z=.124-i*i*.0024-i*.0012,r=i?.0094-i*.00055:.0135;A('ft'+L,[x-.001,r+.003,z-.032],[x+.0006*i,r+.002,z],r,r*.96,.0022)}}return p};
 /* มือกำ */
 const handPr=()=>{const p=[];for(const s of[1,-1]){const L='h'+(s>0?'L':'R'),A=(a,b,r,q,k=.006,c=SK)=>p.push(prim({n:L,c,a:[s*(.387+a[0]),.92+a[1],.012+a[2]],b:b?[s*(.387+b[0]),.92+b[1],.012+b[2]]:null,r,q:q??r,k}));
-  A([-.004,.012,0],[.004,-.03,0],.026,.027,.012);for(let i=0;i<4;i++){const z=.031-i*.0205,r=.0112-(i===3?.0014:0),y=-.082+Math.abs(i-1.2)*.0035;A([.006,-.03,z*.7],[.009,y,z],.015,.0125,.012);A([.009,y,z],[-.026,y-.017,z],r,r,.004);A([-.026,y-.017,z],[-.043,y+.01,z],r,r*.95,.003);A([-.043,y+.01,z],[-.03,y+.026,z],r*.95,r*.8,.003)}
+  A([-.004,.012,0],[.004,-.03,0],.026,.027,.012);A([-.024,-.073,.027],[-.024,-.073,-.031],.0174,.0174,.009);A([-.033,-.057,.025],0,.0165,.0165,.008);for(let i=0;i<4;i++){const z=.031-i*.0205,r=.0112-(i===3?.0014:0),y=-.082+Math.abs(i-1.2)*.0035;A([.006,-.03,z*.7],[.009,y,z],.015,.0125,.012);A([.009,y,z],[-.026,y-.017,z],r,r,.004);A([-.026,y-.017,z],[-.043,y+.01,z],r,r*.95,.003);A([-.043,y+.01,z],[-.03,y+.026,z],r*.95,r*.8,.003)}
   A([-.004,-.02,.024],[-.02,-.044,.043],.016,.0135,.01);A([-.02,-.044,.043],[-.048,-.062,.034],.0125,.0115,.004);A([-.048,-.062,.034],[-.06,-.07,.012],.0115,.009,.003)}return p};
 /* หัว: ลอฟต์จากเส้นรอบรูปที่วัดจากรูปแบบ [สูง, ครึ่งกว้าง, หน้า z, หลัง z] คาง = 0 ตา = .112 */
 const PRO=[[0,.019,.066,.03],[.009,.029,.078,.004],[.019,.039,.081,-.012],[.031,.051,.079,-.03],[.044,.06,.083,-.048],[.058,.064,.083,-.062],[.07,.066,.082,-.074],[.085,.069,.077,-.087],[.1,.07,.073,-.096],[.112,.0695,.072,-.1],[.129,.0715,.085,-.104],[.15,.073,.079,-.106],[.175,.072,.068,-.101],[.2,.064,.048,-.088],[.22,.047,.022,-.068],[.234,.02,-.008,-.04]];
@@ -247,8 +253,8 @@ const trim=(g,hid)=>{const P=g.attributes.position,I=g.index.array,O=[];for(let 
 const jobs=[()=>{stage();Object.assign(M,{wood:std('#5a2c1c'),rope:std('#c0925a'),brass:std('#e0ac45'),bam:std('#cf9f56'),bamD:std('#8a5f2c'),red:std('#b93c2e'),cream:std('#f0e2c4'),straw:std('#d8b06a'),nvy:std('#1c2444')})},
  ()=>{const p=bodyPr();F.body=field(p);outline(wear('body',trim(sculpt(p,.0082),(x,y,z)=>(x<.2&&y<1.33)||(x>.038&&x<.2)||(x<.2&&y>1.47)||(x>=.2&&x<.268&&y>1.208)||(x>=.2&&x<.3&&y>1.26)),tmat(SK)))},
  ()=>{const p=shirtPr();F.shirt=field(p,shirtPost);outline(wear('shirt',sculpt(p,.0082,shirtPost),tmat('#33447a',SHIRT)))},
- ()=>{const p=pantPr();F.pant=field(p,pantPost);outline(wear('pant',trim(sculpt(p,.0082,pantPost),(x,y)=>y>.9),tmat('#5c463c',`if(vO.y<.458)diffuseColor.rgb=abs(vO.y-.452)<.003?diffuseColor.rgb*.5:vec3(.24,.17,.12);`)))},
- ()=>{const p=legPr();F.leg=field(p);outline(wear('leg',sculpt(p,.0056),tmat(SK)),.002);
+ ()=>{const p=pantPr();F.pant=field(p,pantPost);outline(wear('pant',trim(sculpt(p,.0082,pantPost),(x,y)=>y>.9),tmat('#5c463c',`if(vO.y<.425)diffuseColor.rgb=abs(vO.y-.419)<.0028||abs(vO.y-.366)<.0022?vec3(.12,.085,.065):vec3(.25,.18,.125);`)))},
+ ()=>{const p=legPr(),flat=(x,y,z,d)=>Math.max(d,.0045-y);F.leg=field(p,flat);const lm=wear('leg',sculpt(p,.0046,flat),tmat(SK));lm.receiveShadow=false;outline(lm,.0017);K.m.pant.receiveShadow=false;
   const q=handPr();F.hand=field(q);outline(wear('hand',sculpt(q,.0042),tmat(SK,`float x=abs(vO.x)-.387,y=vO.y-.92;if(y>-.064&&!(vO.z>.05&&y<-.03))diffuseColor.rgb=vec3(.76,.66,.48)*(step(.82,fract((y+vO.z*.35+x*.2)*56.))>0.5?.62:1.);`)),.002)},
  ()=>{K.head=new T.Group();K.b.hd.add(K.head);K.head.scale.setScalar(1.07);K.eye=[faceTex(0),faceTex(1)];
   K.face=tmat(SK,`vec4 t=texture2D(dt,vec2((vO.x/${PX}+100.)/200.,(vO.y/${PX}+20.)/250.));diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb,t.a*smoothstep(.0,.03,vO.z));`,{tx:K.eye[0],rim:.06});
@@ -315,7 +321,7 @@ function trail(on){const a=K.sword.localToWorld(V(0,.04,.36)),b=K.sword.localToW
 /* ---------- ท่าทาง (องศากระดูกแบบเดียวกับ fight.html) ---------- */
 const Z=[0,0,0];
 const POSE={
- stand:{sp:[.01,0,0],ch:[-.03,0,0],hd:[.02,0,0],uL:[0,0,.05],fL:[-.1,0,.02],uR:[0,0,-.05],fR:[-.1,0,-.02],tL:[0,.1,.015],ftL:[0,.08,-.015],tR:[0,-.1,-.015],ftR:[0,-.08,.015]},
+ stand:{sp:[.01,0,0],ch:[-.03,0,0],hd:[.02,0,0],uL:[0,0,.05],fL:[-.1,0,.02],uR:[0,0,-.05],fR:[-.1,0,-.02],tL:[0,.14,.05],ftL:[0,.08,-.05],tR:[0,-.14,-.05],ftR:[0,-.08,.05]},
  guard:{hip:[0,-.5,0],sp:[.14,.12,0],ch:[.06,.1,0],hd:[-.12,.3,0],uR:[-.75,0,-.22],fR:[-1.25,0,.3],hR:[-.25,0,0],uL:[-1.0,0,.12],fL:[-1.45,0,-.3],hL:Z,tL:[-.66,.1,.14],sL:[.78,0,0],ftL:[-.12,.2,-.1],tR:[.24,-.3,-.18],sR:[.55,0,0],ftR:[-.5,0,.12]}};
 const G=(o)=>({...POSE.guard,...o});
 const ACT={
