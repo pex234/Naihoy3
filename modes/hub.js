@@ -19,9 +19,9 @@ const ORDER = SPOT.map(s => s[0]), played = () => ORDER.filter(id => id !== 'nak
 const lock = id => id === 'nak' && played() < NEED();
 const enter = id => { if (lock(id)) return N.toast('พญานาคยังหลับอยู่', 2.4, `เล่นให้ครบทุกโหมดก่อน (${played()}/${NEED()})`); G.st = 'talk'; X.start(id) };
 const resume = () => { $('over').hidden = true; N.playOn(); N.btns('') };
-const list = () => { G.st = 'pause'; N.ui('talk'); N.panel('ไปเล่นอะไรดี', `มีเงิน ${X.D.coin} บาท`, [...ORDER.filter(id => X.modes[id]).map(id => [`${X.modes[id].n}${lock(id) ? ` 🔒 ${played()}/${NEED()}` : ''}\n${X.modes[id].s}${best(id)}`, () => { if (lock(id)) return N.panel('พญานาคยังหลับอยู่', `เล่นให้ครบทุกโหมดก่อน ตอนนี้ ${played()} จาก ${NEED()}`, [['กลับ', list]], 'fin'); $('over').hidden = true; enter(id) }]), ['กลับไปเดินเล่น', resume]], 'list') };
+const list = () => { G.st = 'pause'; N.ui('talk'); N.panel('ไปเล่นอะไรดี', `มีเงิน ${X.D.coin} บาท`, [...ORDER.filter(id => X.modes[id]).map(id => [`${X.modes[id].n}${lock(id) ? ` 🔒 ${played()}/${NEED()}` : ''}\n${X.modes[id].s}${best(id)}`, () => { if (lock(id)) return N.panel('พญานาคยังหลับอยู่', `เล่นให้ครบทุกโหมดก่อน ตอนนี้ ${played()} จาก ${NEED()}`, [['กลับ', list]], 'fin'); if (!X.modes[id].open) $('over').hidden = true; enter(id) }]), ['กลับไปเดินเล่น', resume]], 'list') };
 const shop = () => { G.st = 'pause'; N.ui('talk'); const gs = [...new Set(Object.values(X.UP).map(u => u.g))]; N.panel('ร้านลุงคำ', `มีเงิน ${X.D.coin} บาท · อัปเกรดใช้ได้ทุกโหมด`, [...Object.entries(X.UP).map(([k, u]) => { const l = X.lv(k), mx = l >= u.m; return [`${u.g}: ${u.n}  ${'●'.repeat(l)}${'○'.repeat(u.m - l)}\n${u.d} · ${mx ? 'เต็มแล้ว' : X.cost(k) + ' บาท'}`, () => { if (X.buy(k)) { if (k === 'vil') { N.toast('หมู่บ้านครึกครื้นขึ้นแล้ว!', 2); X.vilD = 1 } } else SFX.gong(); const y = $('over').scrollTop; shop(); $('over').scrollTop = y } ] }), ['กลับไปเดินเล่น', () => { if (X.vilD) { X.vilD = 0; N.MAPS.vil.v = 1; N.world('tung'); X.hub() } else resume() }]], 'list'); [...$('mnu').children].forEach((b, i) => { const u = Object.keys(X.UP)[i]; if (u && (X.lv(u) >= X.UP[u].m || X.D.coin < X.cost(u))) b.disabled = true }) };
-X.shop = shop;
+X.shop = shop; X.hubBack = resume;
 
 let NPC = [];
 X.add('hub', { n: 'หมู่บ้านนายฮ้อย', s: '', map: 'vil', mood: 'dusk', p: [0, 6], th: 'home', how: '',

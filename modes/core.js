@@ -13,7 +13,7 @@ try { D = { ...D0(), ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)) } catch (e) {} };
 
 /* ---------- สุ่มแบบกำหนดเมล็ดได้ (โหมดท้าเพื่อนต้องออกเหมือนกันทุกเครื่อง) ---------- */
-let seed = 0;
+let seed = 0, run = null;
 const r = () => { if (!seed) return Math.random(); seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296 };
 const rnd = (a, b) => a + r() * (b - a), one = l => l[Math.floor(r() * l.length)];
 const shuffle = l => { const a = [...l]; for (let i = a.length; i > 1;) { const j = Math.floor(r() * i--);[a[i], a[j]] = [a[j], a[i]] } return a };
@@ -31,7 +31,8 @@ const UP = {
   rk3: { g: 'บั้งไฟ', n: 'ลำไผ่หนา', d: 'ทนชนเพิ่มอีก 1 ครั้งต่อขั้น', c: 70, m: 4 },
   vil: { g: 'หมู่บ้าน', n: 'แต่งหมู่บ้าน', d: 'บ้านเมืองครึกครื้นขึ้น ได้เงินทุกโหมดเพิ่ม 10% ต่อขั้น', c: 120, m: 5 },
 };
-const lv = k => D.up[k] || 0, cost = k => Math.round(UP[k].c * 1.55 ** lv(k) / 5) * 5;
+/* ด่านท้าเพื่อนไม่นับของอัปเกรด ทุกเครื่องจะได้เท่ากัน */
+const lv = k => run && run.o && run.o.seed ? 0 : D.up[k] || 0, cost = k => Math.round(UP[k].c * 1.55 ** lv(k) / 5) * 5;
 const buy = k => { const c = cost(k); if (D.coin < c || lv(k) >= UP[k].m) return false; D.coin -= c; D.up[k] = lv(k) + 1; save(); SFX.coin(); return true };
 
 /* ---------- วาดของซ้ำๆ จำนวนมากในครั้งเดียว ---------- */
@@ -53,7 +54,7 @@ class Inst {
     if (this.tint) this.m.setColorAt(this.i, _c.set(col || '#ffffff')); this.i++;
   }
   done() { this.m.count = this.i; if (this.l) this.l.count = N.Q > 0 ? this.i : 0; this.m.instanceMatrix.needsUpdate = true; if (this.tint) this.m.instanceColor.needsUpdate = true; this.i = 0 }
-  free() { N.sc.remove(this.m); this.m.dispose(); if (this.l) { N.sc.remove(this.l); this.l.dispose() } }
+  free() { N.sc.remove(this.m); this.m.dispose(); this.m.geometry.dispose(); if (this.l) { N.sc.remove(this.l); this.l.dispose() } }
 }
 /* ของที่ต้องเก็บกวาดตอนออกจากโหมด */
 let bag = [], els = [];
@@ -66,7 +67,7 @@ const blobs = n => new Inst(blobs.g = blobs.g || new T.CircleGeometry(1, 16).rot
 const css = document.createElement('style');
 css.textContent = `
 #game.nomap #map,#game.nomap #me{display:none}#game.nome #me{display:none}
-#game.nostick #stick{display:none}
+#game.nostick #stick{display:none}#game.nofoe #foe{display:none}
 #mo{position:absolute;inset:0;pointer-events:none}#game.talk #mo .run,#game.pn #mo .run{visibility:hidden}
 #mo .btn{position:absolute;width:84px;height:84px;border-radius:50%;border:2px solid var(--gold);background:var(--dark);pointer-events:auto;font:700 18px/1.15 Sarabun,sans-serif;padding:0;overflow:hidden;touch-action:none}
 #mo .btn u{position:absolute;inset:0;background:#000a;transform-origin:50% 100%;transform:scaleY(0)}#mo .btn.on{background:#7a2a20}#mo .btn.full{background:#a36a12;border-color:#fff}
@@ -83,7 +84,7 @@ css.textContent = `
 #over.list{background:#160c06f0;place-content:start center;padding-top:20px}#over.list h1{font-size:34px}#over.list #mnu{width:min(420px,92vw)}#over.list #mnu button{text-align:left;font-size:18px;white-space:pre-line;line-height:1.35;background:#2b1a0f}#over.list #mnu button:last-child{text-align:center;background:var(--red)}#over.list #mnu button:disabled{opacity:.5}#over.list #otx{font-size:16px}
 #over.fin{background:linear-gradient(#1a0e06b0,#1a0e06e8)}#over.fin #otx{font-size:19px;line-height:1.6}
 #mo input{pointer-events:auto}
-@media(max-height:460px){#mo .btn{width:72px;height:72px;font-size:16px}#pw .row{flex-wrap:nowrap}#pw button{width:auto;flex:1;grid-template-columns:44px 1fr}#pw svg{width:44px;height:44px}#pw h2{font-size:22px}}`;
+@media(max-height:460px){#mo .meter{width:min(300px,38vw);font-size:14px}#mo .meter.mt{top:12px!important;bottom:auto!important}#mo .meter.mb{bottom:var(--b)!important}#mo .big{font-size:30px!important}#mo .btn{width:72px;height:72px;font-size:16px}#pw .row{flex-wrap:nowrap}#pw button{width:auto;flex:1;grid-template-columns:44px 1fr}#pw svg{width:44px;height:44px}#pw h2{font-size:22px}}`;
 document.head.append(css);
 const layer = document.createElement('div'); layer.id = 'mo'; $('btn').after(layer);
 const pw = document.createElement('div'); pw.id = 'pw'; pw.hidden = true; $('over').before(pw);
@@ -95,7 +96,7 @@ const btn = (txt, st, fn) => {
 };
 /* ปุ่มลัดบนคีย์บอร์ดของโหมด */
 const keys = {}; addEventListener('keydown', e => { if (!e.repeat && G.st === 'run' && G.mode && keys[e.code]) keys[e.code]() });
-const meter = (st, t = '') => { const e = el('div', 'meter run', '', st), p = document.createElement('span'), d = document.createElement('div'), z = document.createElement('em'), i = document.createElement('i'), b = document.createElement('b'); p.textContent = t; d.append(z, i, b); e.append(p, d); b.style.display = z.style.display = 'none'; return { el: e, txt: s => { if (p.textContent !== s) p.textContent = s }, fill: k => i.style.transform = `scaleX(${cl(k, 0, 1)})`, needle: k => { b.style.display = ''; b.style.left = k * 100 + '%' }, zone: (a, w) => { z.style.display = ''; i.style.display = 'none'; z.style.left = a * 100 + '%'; z.style.width = w * 100 + '%' }, col: c => i.style.background = c } };
+const meter = (st, t = '') => { const e = el('div', 'meter run', '', st); e.style.setProperty('--b', Math.max(14, parseInt(st.bottom || 0) - 150) + 'px'); e.classList.add(st.top ? 'mt' : 'mb'); const p = document.createElement('span'), d = document.createElement('div'), z = document.createElement('em'), i = document.createElement('i'), b = document.createElement('b'); p.textContent = t; d.append(z, i, b); e.append(p, d); b.style.display = z.style.display = 'none'; return { el: e, txt: s => { if (p.textContent !== s) p.textContent = s }, fill: k => i.style.transform = `scaleX(${cl(k, 0, 1)})`, needle: k => { b.style.display = ''; b.style.left = k * 100 + '%' }, zone: (a, w) => { z.style.display = ''; i.style.display = 'none'; z.style.left = a * 100 + '%'; z.style.width = w * 100 + '%' }, col: c => i.style.background = c } };
 /* ป้ายชื่อลอยเหนือของในฉาก */
 let tags = []; const tag = (o, t, y = 2.6) => { const e = el('div', 'tag run', t); tags.push({ o, e, y }); return e };
 const upTags = () => { const used = []; for (const t of tags) { const d = Math.hypot(t.o.x - N.P.x, t.o.z - N.P.z), q = d < 26 && !t.o.off && N.prj(t.o.x, N.hgt(t.o.x, t.o.z) + t.y, t.o.z); t.e.style.display = q ? '' : 'none'; if (q) { const w = (t.w = t.w || t.e.offsetWidth) / 2 + 4; const X_ = cl(q[0], w, N.W - w); let Y_ = cl(q[1], 70, N.H - 20); for (let k = 0; k < 6; k++) { const c = used.find(u => Math.abs(u[0] - X_) < u[2] + w && Math.abs(u[1] - Y_) < 29); if (!c) break; Y_ = c[1] - 30 } used.push([X_, Y_, w]); t.e.style.transform = `translate(${X_}px,${Y_}px) translate(-50%,-50%)`; t.e.style.opacity = cl(1.5 - d / 20, .25, 1) } } };
@@ -109,16 +110,16 @@ const pickPw = (h, l) => new Promise(done => {
 });
 
 /* ---------- เข้าออกโหมด ---------- */
-const modes = {}; let run = null;
+const modes = {};
 const add = (id, o) => { modes[id] = o; o.id = id };
 /* ชุดของติดตัวเคนระหว่างอยู่ในโหมด ไม่แตะเซฟเนื้อเรื่อง */
 const kitS = () => ({ ...N.S0(), hom: 1, call: 0, yan: 1, eye: 0, bow: 1, doll: 1, fon: 1, sp: 'bow', kn: 1, rkp: 1, tc: 1, tf: 1, hpk: 1, tab: 0 });
 const start = async (id, o = {}) => {
-  aud0(); const M = modes[id], k = N.halt(); pw.hidden = true; G.free = 1; seed = 0; sweep(); for (const q in keys) delete keys[q];
+  aud0(); const M = modes[id]; if (M.open) return M.open(); const k = N.halt(); pw.hidden = true; G.free = 1; seed = 0; sweep(); for (const q in keys) delete keys[q];
   N.S = kitS(); await N.scene({ map: M.map, mood: M.mood, p: M.p || [0, 4], a: M.a, herd: null, rage: 0 }); if (N.RUN !== k) return;
-  if (o.seed) seed = o.seed; G.free = 1; G.h0 = 0; G.pd = 1 + lv('dmg') * .08; if (!M.joy) G.slk = 5.3 * (1 + lv('spd') * .04); const P = N.P, m = run = { id, M, o, t: 0, score: 0, coin: 0 };
-  P.mh = P.hp = 100 + lv('hp') * 15; N.S.fsw = 0; P.o.visible = true;
-  G.mode = { id, n: M.n, cls: M.cls, joy: M.joy, th: M.th, mute: M.mute, cam: M.cam && (dt => M.cam(dt, m)), tap: M.tap && (e => M.tap(e, m)), lose: w => end(0, w), pause, off() { M.off && M.off(m); sweep(); G.slk = 0; G.pd = 0; pw.hidden = true; N.P.o.visible = true; N.P.o.scale.setScalar(1); if (run === m) run = null } };
+  if (o.seed) seed = o.seed; G.free = 1; G.h0 = 0; const P = N.P, m = run = { id, M, o, t: 0, score: 0, coin: 0 };
+  G.pd = 1 + lv('dmg') * .08; if (!M.joy) G.slk = 5.3 * (1 + lv('spd') * .04); P.mh = P.hp = 100 + lv('hp') * 15; N.S.fsw = 0; P.o.visible = true;
+  G.mode = { id, n: M.n, cls: M.cls, joy: M.joy, th: M.th, mute: M.mute, cam: M.cam && (dt => M.cam(dt, m)), tick: M.tick && (dt => M.tick(dt, m)), tap: M.tap && (e => M.tap(e, m)), lose: w => end(0, w), pause, off() { M.off && M.off(m); sweep(); G.slk = 0; G.pd = 0; pw.hidden = true; N.P.o.visible = true; N.P.o.scale.setScalar(1); if (run === m) run = null } };
   N.btns(M.btn || ''); await M.start(m); if (N.RUN !== k) return;
   if (!D.n[id] && M.how) await new Promise(go => { G.st = 'talk'; N.ui('talk'); $('fade').style.opacity = 0; N.panel(M.n, M.how, [['เริ่มเลย', () => { $('over').hidden = true; go() }], ['กลับหมู่บ้าน', hub]], 'fin') });
   if (N.RUN !== k) return; D.n[id] = (D.n[id] || 0) + 1; save(); G.t = 0; N.playOn(); N.btns(M.btn || ''); if (M.up) G.up = dt => { m.t += dt; M.up(dt, m); upTags() }; if (M.hint) N.toast(M.n, 2.4, M.hint); await N.fade(0, .4); if (M.flow) M.flow(m);

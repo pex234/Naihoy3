@@ -1335,7 +1335,7 @@ function storyTick(dt){if(G.st==='run'&&P.rage>=100&&!S.tf&&!G.free&&!$('F').hid
  const near2=(G.fires||[]).map(f=>[Math.hypot(f.x-P.x,f.z-P.z),f]).sort((a,b)=>a[0]-b[0])[0];if(near2){lamp.position.set(near2[1].x,near2[1].y+1,near2[1].z);lamp.intensity=(moodK==='night'||moodK==='dark'?26:6)*(.85+.15*Math.sin(TIME.value*11)*Math.sin(TIME.value*7))}else lamp.intensity=0;
  /* ไฟส่องหน้าตอนคุยกลางคืน */if(G.cam&&(moodK==='night'||moodK==='dark')&&!(near2&&near2[0]<7)){lamp.position.copy(G.cam.e);lamp.position.y+=.5;lamp.intensity=moodK==='dark'?5:3.5}
  if(G.rain&&rainM){const y=TIME.value*13%9;rainM.position.set(cam.position.x,cam.position.y-3-y%4.5,cam.position.z)}
- if(G.up&&G.st==='run')G.up(dt);if(G.st==='ready')skyRk(dt);
+ if(G.up&&G.st==='run')G.up(dt);if(G.mode&&G.mode.tick)G.mode.tick(dt);if(G.st==='ready')skyRk(dt);
  if(G.follow&&G.st==='run'){const k=Math.min(1,dt*.9),tx=P.x+Math.sin(yaw)*9,tz=P.z+Math.cos(yaw)*9;G.hc.x+=(tx-G.hc.x)*k;G.hc.z+=(tz-G.hc.z)*k}}
 /* ================= เนื้อเรื่อง บทนำ + 6 บท ================= */
 /* บรรทัดคุย: [ใคร, คำพูด, {cam:[ตาxyz,มองxyz], dr:เลื่อนกล้อง, do:ทำอะไร, to:คุยกับใคร}] */
