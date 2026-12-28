@@ -116,9 +116,9 @@ const kitS = () => ({ ...N.S0(), hom: 1, call: 0, yan: 1, eye: 0, bow: 1, doll: 
 const start = async (id, o = {}) => {
   aud0(); const M = modes[id], k = N.halt(); pw.hidden = true; G.free = 1; seed = 0; sweep(); for (const q in keys) delete keys[q];
   N.S = kitS(); await N.scene({ map: M.map, mood: M.mood, p: M.p || [0, 4], a: M.a, herd: null, rage: 0 }); if (N.RUN !== k) return;
-  if (o.seed) seed = o.seed; G.free = 1; G.h0 = 0; const P = N.P, m = run = { id, M, o, t: 0, score: 0, coin: 0 };
+  if (o.seed) seed = o.seed; G.free = 1; G.h0 = 0; G.pd = 1 + lv('dmg') * .08; if (!M.joy) G.slk = 5.3 * (1 + lv('spd') * .04); const P = N.P, m = run = { id, M, o, t: 0, score: 0, coin: 0 };
   P.mh = P.hp = 100 + lv('hp') * 15; N.S.fsw = 0; P.o.visible = true;
-  G.mode = { id, n: M.n, cls: M.cls, joy: M.joy, th: M.th, mute: M.mute, cam: M.cam && (dt => M.cam(dt, m)), tap: M.tap && (e => M.tap(e, m)), lose: w => end(0, w), pause, off() { M.off && M.off(m); sweep(); G.slk = 0; pw.hidden = true; N.P.o.visible = true; N.P.o.scale.setScalar(1); if (run === m) run = null } };
+  G.mode = { id, n: M.n, cls: M.cls, joy: M.joy, th: M.th, mute: M.mute, cam: M.cam && (dt => M.cam(dt, m)), tap: M.tap && (e => M.tap(e, m)), lose: w => end(0, w), pause, off() { M.off && M.off(m); sweep(); G.slk = 0; G.pd = 0; pw.hidden = true; N.P.o.visible = true; N.P.o.scale.setScalar(1); if (run === m) run = null } };
   N.btns(M.btn || ''); await M.start(m); if (N.RUN !== k) return;
   if (!D.n[id] && M.how) await new Promise(go => { G.st = 'talk'; N.ui('talk'); $('fade').style.opacity = 0; N.panel(M.n, M.how, [['เริ่มเลย', () => { $('over').hidden = true; go() }], ['กลับหมู่บ้าน', hub]], 'fin') });
   if (N.RUN !== k) return; D.n[id] = (D.n[id] || 0) + 1; save(); G.t = 0; N.playOn(); N.btns(M.btn || ''); if (M.up) G.up = dt => { m.t += dt; M.up(dt, m); upTags() }; if (M.hint) N.toast(M.n, 2.4, M.hint); await N.fade(0, .4); if (M.flow) M.flow(m);
