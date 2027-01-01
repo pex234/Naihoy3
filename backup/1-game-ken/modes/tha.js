@@ -1,0 +1,23 @@
+'use strict';
+/* ท้าเพื่อน: ทุกคนเจอด่านเดียวกันในวันเดียวกัน ได้คะแนนเป็นรหัสไว้ส่งไปอวด */
+(() => {
+const N = NH, { $, G, SFX } = N, X = MO;
+const L = ['phi', 'fung', 'bang', 'song', 'lam', 'tu', 'awa', 'la'], DAY0 = Date.UTC(2026, 0, 1);
+const today = () => { const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - DAY0) / 864e5) };
+const pick = d => { const l = L.filter(k => X.modes[k]); let h = Math.imul(d + 7, 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return l[(h >>> 0) % l.length] }, seedOf = d => (Math.imul(d + 101, 1597334677) >>> 0) || 1;
+/* รหัส: วันที่ คะแนน และตัวตรวจ กันพิมพ์ผิด */
+const chk = (d, s) => (Math.imul(d * 31 + 17, 48271) ^ Math.imul(s + 911, 69621)) >>> 0;
+const enc = (d, s) => { const t = d.toString(36).padStart(2, '0') + s.toString(36) + (chk(d, s) % 1296).toString(36).padStart(2, '0'); return t.toUpperCase() };
+const dec = t => { t = t.toLowerCase().replace(/[^0-9a-z]/g, ''); if (t.length < 5) return null; for (const n of [2, 3]) { const d = parseInt(t.slice(0, n), 36), s = parseInt(t.slice(n, -2), 36); if (d >= 0 && s >= 0 && (chk(d, s) % 1296).toString(36).padStart(2, '0') === t.slice(-2) && Math.abs(d - today()) < 400) return { d, s } } return null };
+const dt = d => new Date(DAY0 + d * 864e5).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const unit = (k, v) => X.modes[k].unit ? X.modes[k].unit(v) : v.toLocaleString() + ' คะแนน';
+const box = () => { const i = document.createElement('input'); i.placeholder = 'วางรหัสของเพื่อนตรงนี้'; i.autocapitalize = 'characters'; i.autocomplete = 'off'; i.spellcheck = false; Object.assign(i.style, { width: '100%', height: '54px', padding: '0 14px', font: '600 20px Sarabun,sans-serif', textAlign: 'center', color: '#ffe07a', background: '#120a06', border: '2px solid var(--gold)', borderRadius: '8px', userSelect: 'text', webkitUserSelect: 'text' }); return i };
+const back = () => { G.mode && G.mode.id === 'hub' ? X.hubBack ? X.hubBack() : X.hub() : X.hub() };
+const open = r => {
+  G.st = 'pause'; N.ui('talk'); const d = r ? r.d : today(), k = pick(d), b = X.D.day[d]; N.panel(r ? 'รับคำท้า' : 'ท้าเพื่อนวันนี้', `วันที่ ${dt(d)} · ด่าน${X.modes[k].n}\nทุกคนเจอด่านเดียวกัน ของอัปเกรดไม่นับ ใครก็เท่ากัน${r ? `\nเพื่อนทำไว้ ${unit(k, r.s)}` : ''}${b !== undefined ? `\nเราทำได้ดีที่สุด ${unit(k, b)}` : ''}`, [[r ? 'ไปเอาชนะ!' : 'เริ่มแข่ง', () => go(d, k, r)], ...(b !== undefined ? [['ส่งคะแนนไปท้าเพื่อน', () => share(d, k, b)]] : []), ...(r ? [] : [['ใส่รหัสของเพื่อน', enter]]), ['กลับ', back]], 'fin') };
+const enter = () => { N.panel('ใส่รหัสของเพื่อน', 'เพื่อนส่งรหัสมา วางแล้วกดรับคำท้า', [['รับคำท้า', () => { const m = i.value.match(/รหัส\s*([0-9A-Za-z]+)/), r = dec(m ? m[1] : i.value); if (r) open(r); else { $('otx').textContent = 'รหัสนี้ใช้ไม่ได้ ลองเช็คตัวอักษรอีกที'; SFX.gong() } }], ['กลับ', () => open()]], 'fin'); const i = box(); $('mnu').prepend(i) };
+const share = (d, k, s, msg) => { const c = enc(d, s), t = `นายฮ้อยเคน ท้าเพื่อน ${dt(d)}\nด่าน${X.modes[k].n} เราทำได้ ${unit(k, s)}\nรหัส ${c} เอาไปใส่ในเกมแล้วมาแข่งกัน!`; N.panel('ส่งไปท้าเพื่อน', msg || t, [['คัดลอกข้อความ', () => { const ok = () => { $('mnu').querySelector('button').textContent = 'คัดลอกแล้ว! ไปวางในแชตได้เลย'; SFX.coin() }, no = () => { i.focus(); i.select(); let r = 0; try { r = document.execCommand('copy') } catch (e) {} r ? ok() : $('otx').textContent = t + '\n\nกดค้างที่รหัสเพื่อคัดลอกเองได้เลย' }; try { navigator.clipboard.writeText(t).then(ok, no) } catch (e) { no() } }], ['กลับ', () => open()]], 'fin'); const i = box(); i.readOnly = true; i.value = c; i.placeholder = ''; $('mnu').prepend(i) };
+const go = (d, k, r) => { $('over').hidden = true; X.D.n.tha = (X.D.n.tha || 0) + 1; X.save(); X.start(k, { seed: seedOf(d), done: (s, m) => {
+  const b = X.D.day[d], nw = b === undefined || s > b; if (nw) X.D.day[d] = s; const ks = Object.keys(X.D.day).map(Number).sort((a, b) => b - a); for (const q of ks.slice(40)) delete X.D.day[q]; X.D.best.tha = Object.keys(X.D.day).length; X.save(); const win = r && s > r.s; win || !r && nw ? SFX.spell() : SFX.gong(); N.panel(r ? win ? 'ชนะเพื่อนแล้ว!' : s === r.s ? 'เสมอกัน!' : 'ยังแพ้อยู่นะ' : nw ? 'คะแนนดีที่สุดของวันนี้!' : 'จบรอบแล้ว', `${X.modes[k].n} · ${unit(k, s)}${r ? `\nเพื่อนทำไว้ ${unit(k, r.s)}` : ''}\nดีที่สุดของเรา ${unit(k, X.D.day[d])}`, [['ส่งคะแนนไปท้าเพื่อน', () => share(d, k, X.D.day[d])], ['ลองอีกรอบ', () => go(d, k, r)], ['กลับหมู่บ้าน', X.hub]], 'fin') } }) };
+X.add('tha', { n: 'ท้าเพื่อน', s: 'ด่านประจำวัน เหมือนกันทุกเครื่อง ส่งคะแนนไปอวด', open, enc, dec, pick, unit: v => `เล่นมาแล้ว ${v} วัน` });
+})();
